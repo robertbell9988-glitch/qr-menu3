@@ -36,7 +36,7 @@ def dashboard_home(request):
 
 @super_admin_required
 def restaurant_list(request):
-    queryset = Restaurant.objects.select_related("profiles__user").annotate(
+    queryset = Restaurant.objects.prefetch_related("profiles__user").annotate(
         category_count=Count("categories", distinct=True),
         item_count=Count("menu_items", distinct=True),
     )
@@ -181,7 +181,7 @@ def owner_edit(request, pk):
         form.save()
         messages.success(request, "Owner updated.")
         return redirect("dashboard:owner_list")
-    return render(request, "dashboard/owners/form.html", {"form": form, "title": f"Edit Owner: {profile.user.username}", "editing": True})
+    return render(request, "dashboard/owners/form.html", {"form": form, "title": f"Edit Owner: {profile.user.username}", "profile": profile, "editing": True})
 
 
 @super_admin_required
