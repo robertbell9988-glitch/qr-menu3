@@ -9,6 +9,10 @@ from restaurants.models import Restaurant, Profile, Category, MenuItem
 from restaurants.forms import RestaurantForm, OwnerFormWithUsername
 
 
+def _apply_subscription_expiry():
+    Restaurant.apply_subscription_expiry()
+
+
 def error_404(request, exception=None):
     return render(request, "dashboard/404.html", status=404)
 
@@ -19,6 +23,7 @@ def error_500(request):
 
 @super_admin_required
 def dashboard_home(request):
+    _apply_subscription_expiry()
     restaurants = Restaurant.objects.all()
     owners = Profile.objects.select_related("user")
     ctx = {

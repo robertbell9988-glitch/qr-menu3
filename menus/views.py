@@ -5,6 +5,7 @@ from restaurants.models import Restaurant, Category, MenuItem
 
 
 def public_menu(request, slug):
+    Restaurant.apply_subscription_expiry()
     restaurant = get_object_or_404(
         Restaurant.objects.select_related(),
         slug=slug,

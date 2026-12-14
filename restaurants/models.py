@@ -50,6 +50,20 @@ class Restaurant(models.Model):
     def owner_profile(self):
         return getattr(self, "profiles", None) and self.profiles.first()
 
+    @classmethod
+    def apply_subscription_expiry(cls, today=None):
+        """Flip paid subscriptions past their end date to 'expired'.
+
+        Never deletes data: subscription dates and payment history stay intact.
+        """
+        from django.utils import timezone
+
+        today = today or timezone.now().date()
+        return cls.objects.filter(
+            payment_status="paid",
+            subscription_end__lt=today,
+        ).update(payment_status="expired")
+
     @property
     def owner(self):
         profile = self.profiles.select_related("user").first()

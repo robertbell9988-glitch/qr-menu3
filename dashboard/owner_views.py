@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.utils import owner_required, get_owner_restaurant
-from restaurants.models import Category, MenuItem
+from restaurants.models import Category, MenuItem, Restaurant
 from restaurants.forms import RestaurantOwnerForm, CategoryForm, MenuItemForm
 from restaurants.qr import build_qr_png
 
@@ -22,6 +22,7 @@ def _restaurant(request):
 @owner_required
 def owner_dashboard(request):
     restaurant = _restaurant(request)
+    Restaurant.apply_subscription_expiry()
     items = restaurant.menu_items.all()
     ctx = {
         "restaurant": restaurant,

@@ -2,6 +2,16 @@ from django import forms
 
 from .models import Restaurant, Profile, Category, MenuItem
 
+MAX_UPLOAD_MB = 2
+
+
+def _validate_image_size(image, field_label="Image"):
+    if image and hasattr(image, "size") and image.size > MAX_UPLOAD_MB * 1024 * 1024:
+        raise forms.ValidationError(
+            f"{field_label} is too large. Please choose a file under {MAX_UPLOAD_MB} MB."
+        )
+    return image
+
 
 class RestaurantForm(forms.ModelForm):
     class Meta:
@@ -18,6 +28,9 @@ class RestaurantForm(forms.ModelForm):
             css = field.widget.attrs.get("class", "")
             field.widget.attrs["class"] = css + " w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
 
+    def clean_logo(self):
+        return _validate_image_size(self.cleaned_data.get("logo"), "Logo")
+
 
 class RestaurantOwnerForm(forms.ModelForm):
     """Owner-facing form: cannot touch is_active / payment fields."""
@@ -30,12 +43,8 @@ class RestaurantOwnerForm(forms.ModelForm):
             "address": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["slug"].widget.attrs["readonly"] = True
-        for field in self.fields.values():
-            css = field.widget.attrs.get("class", "")
-            field.widget.attrs["class"] = css + " w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+    def clean_logo(self):
+        return _validate_image_size(self.cleaned_data.get("logo"), "Logo")
 
 
 class OwnerForm(forms.ModelForm):
@@ -136,3 +145,6 @@ class MenuItemForm(forms.ModelForm):
         if category and self.restaurant and category.restaurant_id != self.restaurant.id:
             raise forms.ValidationError("This category does not belong to your restaurant.")
         return category
+
+    def clean_image(self):
+        return _validate_image_size(self.cleaned_data.get("image"), "Product image")
